@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playlist du Nouvel An ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --bg-card: rgba(16, 24, 42, 0.78);
+      --bg-input: rgba(10, 15, 28, 0.85);
+      --gold: #f4d06f;
+      --gold-dim: #c9a24b;
+      --gold-glow: rgba(244, 208, 111, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(244, 208, 111, 0.2);
+      --spotify: #1db954;
+      --deezer: #a238ff;
+      --apple: #fa243c;
+      --youtube: #ff0000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(244, 208, 111, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.08), transparent 45%),
+        radial-gradient(circle at 50% 0%, rgba(244, 208, 111, 0.12), transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 4rem;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 2rem 0 1.5rem;
+    }
+
+    .badge-year {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(244, 208, 111, 0.08);
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff6d6 0%, var(--gold) 55%, #b8860b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 520px;
+      margin: 0 auto 1.25rem;
+      line-height: 1.5;
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .counter-pill {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .counter-pill span {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+      color: #0b0f19;
+      border: none;
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px var(--gold-glow);
+    }
+
+    .btn-export:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(244, 208, 111, 0.4);
+    }
+
+    /* Form Card */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--gold);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(244, 208, 111, 0.15);
+    }
+
+    .link-detect {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 0.25rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      width: fit-content;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .link-detect.visible {
+      opacity: 1;
+    }
+
+    .badge-spotify { background: rgba(29, 185, 84, 0.18); color: #4ade80; border: 1px solid rgba(29, 185, 84, 0.4); }
+    .badge-deezer { background: rgba(162, 56, 255, 0.18); color: #c084fc; border: 1px solid rgba(162, 56, 255, 0.4); }
+    .badge-apple { background: rgba(250, 36, 60, 0.18); color: #fb7185; border: 1px solid rgba(250, 36, 60, 0.4); }
+    .badge-youtube { background: rgba(255, 0, 0, 0.18); color: #f87171; border: 1px solid rgba(255, 0, 0, 0.4); }
+
+    .btn-submit {
+      margin-top: 1.25rem;
+      width: 100%;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f4d06f 0%, #d4a33b 100%);
+      color: #070b14;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Filter bar */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(244, 208, 111, 0.15);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .search-input {
+      max-width: 220px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      border-radius: 999px;
+    }
+
+    /* Song List */
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .song-item {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .song-item:hover {
+      border-color: rgba(244, 208, 111, 0.35);
+      transform: translateX(3px);
+    }
+
+    .song-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    .song-title {
+      font-weight: 600;
+      font-size: 1.02rem;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .song-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .tag-vibe {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      color: #cbd5e1;
+    }
+
+    .song-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn-link {
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-link:hover {
+      opacity: 0.85;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #64748b;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .btn-delete:hover {
+      color: #fb7185;
+      border-color: rgba(251, 113, 133, 0.5);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 560px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h2 {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      font-size: 1.4rem;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .export-box {
+      width: 100%;
+      height: 180px;
+      background: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-family: monospace;
+      font-size: 0.88rem;
+      padding: 0.85rem;
+      resize: vertical;
+      margin-bottom: 1rem;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      padding: 0.7rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary-sm {
+      flex: 1;
+      background: var(--gold);
+      border: none;
+      color: #070b14;
+      padding: 0.7rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .instructions {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      background: rgba(244, 208, 111, 0.06);
+      border-left: 3px solid var(--gold);
+      padding: 0.75rem 1rem;
+      border-radius: 0 10px 10px 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      border: 1px solid var(--gold);
+      color: var(--text-main);
+      padding: 0.7rem 1.4rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      transition: transform 0.3s ease;
+      z-index: 1100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-input {
+        max-width: 100%;
+        width: 100%;
+      }
+      .song-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .song-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="badge-year">✨ Édition 2027 ✨</div>
+      <h1>Playlist du Nouvel An</h1>
+      <p class="subtitle">Ajoute tes morceaux préférés (Spotify, Deezer, Apple Music ou juste le titre) pour qu'on mette le feu jusqu'au bout de la nuit !</p>
+      <div class="header-actions">
+        <div class="counter-pill">🎶 <span id="song-count">0</span> morceau(x)</div>
+        <button class="btn-export" id="open-export-btn">Export Apple Music</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-title">➕ Proposer un son</div>
+      <form id="song-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="guest">Ton prénom *</label>
+            <input type="text" id="guest" placeholder="Ex. Lena, Pierre..." required />
+          </div>
+          <div class="form-group">
+            <label for="vibe">Ambiance</label>
+            <select id="vibe">
+              <option value="Dancefloor">🔥 Dancefloor / Minuit</option>
+              <option value="Apéro">🥂 Apéro / Chill</option>
+              <option value="Classique">👑 Classique indémodable</option>
+              <option value="Guilty Pleasure">✨ Guilty Pleasure</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="title">Artiste - Titre *</label>
+            <input type="text" id="title" placeholder="Ex. Daft Punk - One More Time" required />
+          </div>
+          <div class="form-group full">
+            <label for="link">Lien Spotify / Deezer / Apple Music / YouTube (optionnel)</label>
+            <input type="url" id="link" placeholder="Colle le lien ici..." />
+            <div id="link-badge" class="link-detect"></div>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="submit-btn">Ajouter à la playlist 🎉</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="controls">
+        <div class="filters" id="filter-bar">
+          <button class="filter-btn active" data-filter="all">Tout</button>
+          <button class="filter-btn" data-filter="Dancefloor">🔥 Dancefloor</button>
+          <button class="filter-btn" data-filter="Apéro">🥂 Apéro</button>
+          <button class="filter-btn" data-filter="Classique">👑 Classique</button>
+          <button class="filter-btn" data-filter="Guilty Pleasure">✨ Guilty Pleasure</button>
+        </div>
+        <input type="text" id="search" class="search-input" placeholder="Rechercher..." />
+      </div>
+
+      <div id="song-list" class="song-list">
+        <div class="empty-state">Chargement de la playlist... ✨</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-overlay" id="export-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Export vers Apple Music</h2>
+        <button class="btn-close" id="close-export-btn">&times;</button>
+      </div>
+      <textarea id="export-textarea" class="export-box" readonly></textarea>
+      <div class="modal-btns">
+        <button class="btn-primary-sm" id="copy-btn">📋 Copier la liste</button>
+        <button class="btn-secondary" id="download-btn">⬇️ Télécharger .txt</button>
+      </div>
+      <div class="instructions">
+        <strong>Importer dans Apple Music en 3 étapes :</strong><br />
+        1. Clique sur <strong>Copier la liste</strong> ci-dessus.<br />
+        2. Va sur <strong>tunemymusic.com</strong> (ou l'app <strong>SongShift</strong>) et choisis <em>Texte libre</em> comme source.<br />
+        3. Colle la liste et sélectionne <strong>Apple Music</strong> comme destination !
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Ta configuration Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyANP8lbHZDmEKyssiSUoQxFsddwingaIJ0",
+      authDomain: "newyear-playlist.firebaseapp.com",
+      projectId: "newyear-playlist",
+      storageBucket: "newyear-playlist.firebasestorage.app",
+      messagingSenderId: "526515487748",
+      appId: "1:526515487748:web:c09a520b8f6b8e2832a151",
+      measurementId: "G-ZZ0HV0GGWT"
+    };
+
+    // Initialisation Firebase
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const db = getFirestore(app);
+    const songsCol = collection(db, "songs");
+
+    let allSongs = [];
+    let currentFilter = "all";
+
+    const form = document.getElementById("song-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const songListEl = document.getElementById("song-list");
+    const songCountEl = document.getElementById("song-count");
+    const linkInput = document.getElementById("link");
+    const linkBadge = document.getElementById("link-badge");
+    const searchInput = document.getElementById("search");
+    const filterBar = document.getElementById("filter-bar");
+    const exportModal = document.getElementById("export-modal");
+    const exportTextarea = document.getElementById("export-textarea");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function detectPlatform(url) {
+      if (!url) return null;
+      const lower = url.toLowerCase();
+      if (lower.includes("spotify")) return { name: "Spotify", className: "badge-spotify" };
+      if (lower.includes("deezer")) return { name: "Deezer", className: "badge-deezer" };
+      if (lower.includes("music.apple.com") || lower.includes("itunes")) return { name: "Apple Music", className: "badge-apple" };
+      if (lower.includes("youtube") || lower.includes("youtu.be")) return { name: "YouTube", className: "badge-youtube" };
+      return null;
+    }
+
+    linkInput.addEventListener("input", () => {
+      const p = detectPlatform(linkInput.value.trim());
+      if (p) {
+        linkBadge.textContent = `✓ Lien ${p.name} détecté`;
+        linkBadge.className = `link-detect visible ${p.className}`;
+      } else {
+        linkBadge.className = "link-detect";
+      }
+    });
+
+    // Écoute temps réel Firestore
+    const q = query(songsCol, orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      allSongs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      songCountEl.textContent = allSongs.length;
+      renderSongs();
+    }, (error) => {
+      console.error("Erreur Firestore:", error);
+      songListEl.innerHTML = `<div class="empty-state">⚠️ Impossible de charger la playlist. Vérifie que Firestore Database est bien créé en mode test dans ta console Firebase.</div>`;
+    });
+
+    // Ajout d'une chanson
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const guest = document.getElementById("guest").value.trim();
+      const title = document.getElementById("title").value.trim();
+      const vibe = document.getElementById("vibe").value;
+      const link = linkInput.value.trim();
+
+      if (!guest || !title) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Ajout en cours...";
+
+      try {
+        await addDoc(songsCol, {
+          guest,
+          title,
+          vibe,
+          link,
+          createdAt: serverTimestamp()
+        });
+        form.reset();
+        linkBadge.className = "link-detect";
+        launchConfetti();
+        showToast("Morceau ajouté à la playlist ! 🎉");
+      } catch (err) {
+        console.error(err);
+        showToast("Erreur lors de l'ajout. Réessaie !");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Ajouter à la playlist 🎉";
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSongs() {
+      const search = searchInput.value.trim().toLowerCase();
+      const filtered = allSongs.filter((s) => {
+        const matchFilter = currentFilter === "all" || s.vibe === currentFilter;
+        const matchSearch =
+          !search ||
+          (s.title || "").toLowerCase().includes(search) ||
+          (s.guest || "").toLowerCase().includes(search);
+        return matchFilter && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        songListEl.innerHTML = `<div class="empty-state">Aucun morceau pour l'instant. Sois le premier à lancer la soirée ! 🥂</div>`;
+        return;
+      }
+
+      songListEl.innerHTML = filtered
+        .map((song) => {
+          const platform = detectPlatform(song.link);
+          const linkBtn = song.link
+            ? `<a href="${escapeHtml(song.link)}" target="_blank" rel="noopener" class="btn-link ${platform ? platform.className : "tag-vibe"}">${platform ? platform.name : "Écouter"} ↗</a>`
+            : "";
+          return `
+            <div class="song-item">
+              <div class="song-info">
+                <div class="song-title">${escapeHtml(song.title)}</div>
+                <div class="song-meta">
+                  <span>Proposé par <strong>${escapeHtml(song.guest)}</strong></span>
+                  <span class="tag-vibe">${escapeHtml(song.vibe)}</span>
+                </div>
+              </div>
+              <div class="song-actions">
+                ${linkBtn}
+                <button class="btn-delete" data-id="${song.id}" title="Supprimer">✕</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".btn-delete").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          if (!confirm("Supprimer ce morceau de la playlist ?")) return;
+          try {
+            await deleteDoc(doc(db, "songs", id));
+            showToast("Morceau supprimé.");
+          } catch (err) {
+            console.error(err);
+            showToast("Impossible de supprimer ce morceau.");
+          }
+        });
+      });
+    }
+
+    // Filtres & Recherche
+    filterBar.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("filter-btn")) return;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      e.target.classList.add("active");
+      currentFilter = e.target.dataset.filter;
+      renderSongs();
+    });
+
+    searchInput.addEventListener("input", renderSongs);
+
+    // Export Modal
+    document.getElementById("open-export-btn").addEventListener("click", () => {
+      const lines = allSongs.map((s) => s.title).join("\n");
+      exportTextarea.value = lines || "Aucun morceau pour le moment.";
+      exportModal.classList.add("open");
+    });
+
+    document.getElementById("close-export-btn").addEventListener("click", () => {
+      exportModal.classList.remove("open");
+    });
+
+    exportModal.addEventListener("click", (e) => {
+      if (e.target === exportModal) exportModal.classList.remove("open");
+    });
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(exportTextarea.value);
+        showToast("Liste copiée dans le presse-papiers ! 📋");
+      } catch {
+        exportTextarea.select();
+        document.execCommand("copy");
+        showToast("Liste copiée ! 📋");
+      }
+    });
+
+    document.getElementById("download-btn").addEventListener("click", () => {
+      const blob = new Blob([exportTextarea.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "playlist-nouvel-an.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Confettis dorés
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ["#f4d06f", "#fff3c4", "#d4a33b", "#38bdf8", "#ffffff"];
+      for (let i = 0; i < 60; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.8) * 14,
+          size: Math.random() * 6 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+      if (particles.length <= 60) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.life -= 0.018;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        if (p.life <= 0) particles.splice(idx, 1);
+      });
+      if (particles.length > 0) requestAnimationFrame(animateConfetti);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  </script>
+</body>
+</html>
