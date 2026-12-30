@@ -43,7 +43,6 @@
       padding-bottom: 4rem;
     }
 
-    /* Confetti canvas */
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -59,7 +58,6 @@
       z-index: 2;
     }
 
-    /* Header */
     header {
       text-align: center;
       padding: 2rem 0 1.5rem;
@@ -138,7 +136,6 @@
       box-shadow: 0 6px 20px rgba(244, 208, 111, 0.4);
     }
 
-    /* Form Card */
     .card {
       background: var(--bg-card);
       backdrop-filter: blur(14px);
@@ -175,6 +172,10 @@
       grid-column: 1 / -1;
     }
 
+    .autocomplete-wrap {
+      position: relative;
+    }
+
     label {
       font-size: 0.85rem;
       color: var(--text-muted);
@@ -197,6 +198,72 @@
     input:focus, select:focus {
       border-color: var(--gold);
       box-shadow: 0 0 0 3px rgba(244, 208, 111, 0.15);
+    }
+
+    .suggestions-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0d1424;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-height: 290px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .suggestions-dropdown.open {
+      display: block;
+    }
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.15s;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background: rgba(244, 208, 111, 0.12);
+    }
+
+    .suggestion-item img {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .suggestion-text {
+      min-width: 0;
+    }
+
+    .suggestion-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .suggestion-artist {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .link-detect {
@@ -246,7 +313,6 @@
       cursor: not-allowed;
     }
 
-    /* Filter bar */
     .controls {
       display: flex;
       justify-content: space-between;
@@ -287,7 +353,6 @@
       border-radius: 999px;
     }
 
-    /* Song List */
     .song-list {
       display: flex;
       flex-direction: column;
@@ -298,7 +363,7 @@
       background: var(--bg-card);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
-      padding: 1rem 1.25rem;
+      padding: 0.9rem 1.15rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -309,6 +374,27 @@
     .song-item:hover {
       border-color: rgba(244, 208, 111, 0.35);
       transform: translateX(3px);
+    }
+
+    .song-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .song-cover {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: rgba(244, 208, 111, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
     }
 
     .song-info {
@@ -389,7 +475,6 @@
       border: 1px dashed rgba(255, 255, 255, 0.15);
     }
 
-    /* Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -491,7 +576,6 @@
       border-radius: 0 10px 10px 0;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 1.5rem;
@@ -563,13 +647,14 @@
               <option value="Guilty Pleasure">✨ Guilty Pleasure</option>
             </select>
           </div>
-          <div class="form-group full">
+          <div class="form-group full autocomplete-wrap">
             <label for="title">Artiste - Titre *</label>
-            <input type="text" id="title" placeholder="Ex. Daft Punk - One More Time" required />
+            <input type="text" id="title" placeholder="Ex. Daft Punk - One More Time" autocomplete="off" required />
+            <div id="suggestions" class="suggestions-dropdown" role="listbox"></div>
           </div>
           <div class="form-group full">
             <label for="link">Lien Spotify / Deezer / Apple Music / YouTube (optionnel)</label>
-            <input type="url" id="link" placeholder="Colle le lien ici..." />
+            <input type="url" id="link" placeholder="Colle le lien ici (ou laisse vide si tu cliques sur une suggestion)..." />
             <div id="link-badge" class="link-detect"></div>
           </div>
         </div>
@@ -618,7 +703,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase + App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
@@ -634,7 +718,6 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Ta configuration Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyANP8lbHZDmEKyssiSUoQxFsddwingaIJ0",
       authDomain: "newyear-playlist.firebaseapp.com",
@@ -645,7 +728,6 @@
       measurementId: "G-ZZ0HV0GGWT"
     };
 
-    // Initialisation Firebase
     const app = initializeApp(firebaseConfig);
     getAnalytics(app);
     const db = getFirestore(app);
@@ -653,11 +735,15 @@
 
     let allSongs = [];
     let currentFilter = "all";
+    let selectedArtwork = "";
+    let searchTimeout = null;
 
     const form = document.getElementById("song-form");
     const submitBtn = document.getElementById("submit-btn");
     const songListEl = document.getElementById("song-list");
     const songCountEl = document.getElementById("song-count");
+    const titleInput = document.getElementById("title");
+    const suggestionsEl = document.getElementById("suggestions");
     const linkInput = document.getElementById("link");
     const linkBadge = document.getElementById("link-badge");
     const searchInput = document.getElementById("search");
@@ -670,6 +756,14 @@
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function detectPlatform(url) {
@@ -692,6 +786,80 @@
       }
     });
 
+    // Autocomplétion iTunes Search
+    async function fetchMusicSuggestions(queryText) {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(queryText)}&entity=song&limit=6`;
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.results || [];
+    }
+
+    function closeSuggestions() {
+      suggestionsEl.classList.remove("open");
+      suggestionsEl.innerHTML = "";
+    }
+
+    titleInput.addEventListener("input", () => {
+      const qText = titleInput.value.trim();
+      selectedArtwork = "";
+      clearTimeout(searchTimeout);
+
+      if (qText.length < 2) {
+        closeSuggestions();
+        return;
+      }
+
+      searchTimeout = setTimeout(async () => {
+        try {
+          const tracks = await fetchMusicSuggestions(qText);
+          if (!tracks.length) {
+            closeSuggestions();
+            return;
+          }
+
+          suggestionsEl.innerHTML = tracks
+            .map((t, idx) => {
+              const cover = t.artworkUrl60 || "";
+              return `
+                <div class="suggestion-item" data-index="${idx}">
+                  ${cover ? `<img src="${escapeHtml(cover)}" alt="" />` : `<div class="song-cover">🎵</div>`}
+                  <div class="suggestion-text">
+                    <div class="suggestion-title">${escapeHtml(t.trackName)}</div>
+                    <div class="suggestion-artist">${escapeHtml(t.artistName)}</div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          suggestionsEl.classList.add("open");
+
+          suggestionsEl.querySelectorAll(".suggestion-item").forEach((item) => {
+            item.addEventListener("click", () => {
+              const track = tracks[Number(item.dataset.index)];
+              if (!track) return;
+              titleInput.value = `${track.artistName} - ${track.trackName}`;
+              selectedArtwork = track.artworkUrl100 || track.artworkUrl60 || "";
+              if (!linkInput.value.trim() && track.trackViewUrl) {
+                linkInput.value = track.trackViewUrl;
+                linkInput.dispatchEvent(new Event("input"));
+              }
+              closeSuggestions();
+            });
+          });
+        } catch (err) {
+          console.error("Erreur autocomplétion iTunes:", err);
+        }
+      }, 300);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".autocomplete-wrap")) {
+        closeSuggestions();
+      }
+    });
+
     // Écoute temps réel Firestore
     const q = query(songsCol, orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
@@ -700,14 +868,14 @@
       renderSongs();
     }, (error) => {
       console.error("Erreur Firestore:", error);
-      songListEl.innerHTML = `<div class="empty-state">⚠️ Impossible de charger la playlist. Vérifie que Firestore Database est bien créé en mode test dans ta console Firebase.</div>`;
+      songListEl.innerHTML = `<div class="empty-state">⚠️ Impossible de charger la playlist. Vérifie les règles Firestore ou la configuration Firebase.</div>`;
     });
 
     // Ajout d'une chanson
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const guest = document.getElementById("guest").value.trim();
-      const title = document.getElementById("title").value.trim();
+      const title = titleInput.value.trim();
       const vibe = document.getElementById("vibe").value;
       const link = linkInput.value.trim();
 
@@ -722,9 +890,12 @@
           title,
           vibe,
           link,
+          artwork: selectedArtwork,
           createdAt: serverTimestamp()
         });
         form.reset();
+        selectedArtwork = "";
+        closeSuggestions();
         linkBadge.className = "link-detect";
         launchConfetti();
         showToast("Morceau ajouté à la playlist ! 🎉");
@@ -736,14 +907,6 @@
         submitBtn.textContent = "Ajouter à la playlist 🎉";
       }
     });
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
 
     function renderSongs() {
       const search = searchInput.value.trim().toLowerCase();
@@ -767,13 +930,19 @@
           const linkBtn = song.link
             ? `<a href="${escapeHtml(song.link)}" target="_blank" rel="noopener" class="btn-link ${platform ? platform.className : "tag-vibe"}">${platform ? platform.name : "Écouter"} ↗</a>`
             : "";
+          const coverHtml = song.artwork
+            ? `<img src="${escapeHtml(song.artwork)}" alt="" class="song-cover" />`
+            : `<div class="song-cover">🎵</div>`;
           return `
             <div class="song-item">
-              <div class="song-info">
-                <div class="song-title">${escapeHtml(song.title)}</div>
-                <div class="song-meta">
-                  <span>Proposé par <strong>${escapeHtml(song.guest)}</strong></span>
-                  <span class="tag-vibe">${escapeHtml(song.vibe)}</span>
+              <div class="song-left">
+                ${coverHtml}
+                <div class="song-info">
+                  <div class="song-title">${escapeHtml(song.title)}</div>
+                  <div class="song-meta">
+                    <span>Proposé par <strong>${escapeHtml(song.guest)}</strong></span>
+                    <span class="tag-vibe">${escapeHtml(song.vibe)}</span>
+                  </div>
                 </div>
               </div>
               <div class="song-actions">
@@ -800,7 +969,6 @@
       });
     }
 
-    // Filtres & Recherche
     filterBar.addEventListener("click", (e) => {
       if (!e.target.classList.contains("filter-btn")) return;
       document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
@@ -811,7 +979,6 @@
 
     searchInput.addEventListener("input", renderSongs);
 
-    // Export Modal
     document.getElementById("open-export-btn").addEventListener("click", () => {
       const lines = allSongs.map((s) => s.title).join("\n");
       exportTextarea.value = lines || "Aucun morceau pour le moment.";
